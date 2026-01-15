@@ -16,7 +16,7 @@ Agents are autonomous Claude instances that handle specific complex tasks. Unlik
 
 ---
 
-## Available Agents (10)
+## Available Agents (7)
 
 ### code-architecture-reviewer
 **Purpose:** Review code for architectural consistency and best practices
@@ -54,19 +54,6 @@ Agents are autonomous Claude instances that handle specific complex tasks. Unlik
 - Generating architectural overviews
 
 **Integration:** ✅ Copy as-is
-
----
-
-### frontend-error-fixer
-**Purpose:** Debug and fix frontend errors
-
-**When to use:**
-- Browser console errors
-- TypeScript compilation errors in frontend
-- React errors
-- Build failures
-
-**Integration:** ⚠️ May reference screenshot paths - update if needed
 
 ---
 
@@ -109,31 +96,6 @@ Agents are autonomous Claude instances that handle specific complex tasks. Unlik
 
 ---
 
-### auth-route-tester
-**Purpose:** Test authenticated API endpoints
-
-**When to use:**
-- Testing routes with JWT cookie auth
-- Validating endpoint functionality
-- Debugging authentication issues
-
-**Integration:** ⚠️ Requires JWT cookie-based auth
-
----
-
-### auth-route-debugger
-**Purpose:** Debug authentication issues
-
-**When to use:**
-- Auth failures
-- Token issues
-- Cookie problems
-- Permission errors
-
-**Integration:** ⚠️ Requires JWT cookie-based auth
-
----
-
 ### auto-error-resolver
 **Purpose:** Automatically fix TypeScript compilation errors
 
@@ -142,7 +104,15 @@ Agents are autonomous Claude instances that handle specific complex tasks. Unlik
 - After refactoring that breaks types
 - Systematic error resolution needed
 
-**Integration:** ⚠️ May need path updates
+**How it works:**
+1. Runs `bun run typecheck`
+2. Analyzes errors systematically
+3. Fixes errors in priority order (imports → types → properties)
+4. Verifies fixes with another typecheck
+
+**Integration:** ⚠️ Configured for Bun projects
+- Uses `bun run typecheck` command
+- If using Node.js: update to `npx tsc --noEmit`
 
 ---
 
@@ -152,7 +122,7 @@ Agents are autonomous Claude instances that handle specific complex tasks. Unlik
 
 **Step 1: Copy the file**
 ```bash
-cp showcase/.claude/agents/agent-name.md \\
+cp showcase/.claude/agents/agent-name.md \
    your-project/.claude/agents/
 ```
 
@@ -171,19 +141,9 @@ That's it! Agents work immediately.
 
 ### Agents Requiring Customization
 
-**frontend-error-fixer:**
-- May reference screenshot paths
-- Ask user: "Where should screenshots be saved?"
-- Update paths in agent file
-
-**auth-route-tester / auth-route-debugger:**
-- Require JWT cookie authentication
-- Update service URLs from examples
-- Customize for user's auth setup
-
 **auto-error-resolver:**
-- May have hardcoded project paths
-- Update to use `$CLAUDE_PROJECT_DIR` or relative paths
+- Default: Uses `bun run typecheck`
+- For Node.js: Update to `npx tsc --noEmit`
 
 ---
 
@@ -195,7 +155,7 @@ That's it! Agents work immediately.
 | Complex analysis needed | Checking best practices |
 | Autonomous work preferred | Want to maintain control |
 | Task has clear end goal | Ongoing development work |
-| Example: "Review all controllers" | Example: "Creating a new route" |
+| Example: "Review all controllers" | Example: "Creating a new CLI command" |
 
 **Both can work together:**
 - Skill provides patterns during development
@@ -205,18 +165,15 @@ That's it! Agents work immediately.
 
 ## Agent Quick Reference
 
-| Agent | Complexity | Customization | Auth Required |
-|-------|-----------|---------------|---------------|
-| code-architecture-reviewer | Medium | ✅ None | No |
-| code-refactor-master | High | ✅ None | No |
-| documentation-architect | Medium | ✅ None | No |
-| frontend-error-fixer | Medium | ⚠️ Screenshot paths | No |
-| plan-reviewer | Low | ✅ None | No |
-| refactor-planner | Medium | ✅ None | No |
-| web-research-specialist | Low | ✅ None | No |
-| auth-route-tester | Medium | ⚠️ Auth setup | JWT cookies |
-| auth-route-debugger | Medium | ⚠️ Auth setup | JWT cookies |
-| auto-error-resolver | Low | ⚠️ Paths | No |
+| Agent | Complexity | Customization | Requirements |
+|-------|-----------|---------------|--------------|
+| code-architecture-reviewer | Medium | ✅ None | None |
+| code-refactor-master | High | ✅ None | None |
+| documentation-architect | Medium | ✅ None | None |
+| plan-reviewer | Low | ✅ None | None |
+| refactor-planner | Medium | ✅ None | None |
+| web-research-specialist | Low | ✅ None | None |
+| auto-error-resolver | Low | ⚠️ Typecheck cmd | Bun (or Node.js) |
 
 ---
 
@@ -231,7 +188,7 @@ That's it! Agents work immediately.
    grep "~/git/\|/root/" agent-name.md
    ```
 4. **Update paths if found** to `$CLAUDE_PROJECT_DIR` or `.`
-5. **For auth agents:** Ask if they use JWT cookie auth first
+5. **For auto-error-resolver:** Ask if they use Bun or Node.js
 
 **That's it!** Agents are the easiest components to integrate.
 
@@ -242,6 +199,12 @@ That's it! Agents work immediately.
 Agents are markdown files with optional YAML frontmatter:
 
 ```markdown
+---
+name: my-agent
+description: What this agent does
+tools: Read, Write, Edit, Bash
+---
+
 # Agent Name
 
 ## Purpose

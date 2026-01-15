@@ -37,131 +37,76 @@ Skills are modular knowledge bases that Claude loads when needed. They provide:
 
 ---
 
-### backend-dev-guidelines
-**Purpose:** Node.js/Express/TypeScript development patterns
+### bun-cli-development
+**Purpose:** Bun runtime and TypeScript CLI development patterns
 
-**Files:** 12 resource files (304 lines main + resources)
+**Files:** 5 resource files (~350 lines main + resources)
 
 **Covers:**
-- Layered architecture (Routes → Controllers → Services → Repositories)
-- BaseController pattern
-- Prisma database access
-- Sentry error tracking
-- Zod validation
-- UnifiedConfig pattern
-- Dependency injection
-- Testing strategies
+- Bun native APIs (file I/O, process spawning)
+- TypeScript strict mode patterns
+- Commander.js CLI patterns
+- Exit codes and error handling
+- Colors, progress, and user prompts
+- Native binary compilation
+- Testing with bun:test
 
 **Use when:**
-- Creating/modifying API routes
-- Building controllers or services
-- Database operations with Prisma
-- Setting up error tracking
+- Creating/modifying CLI commands
+- Working with Bun APIs
+- Building TypeScript utilities
+- Packaging native binaries
 
-**Customization:** ⚠️ Update `pathPatterns` in skill-rules.json to match your backend directories
+**Customization:** ⚠️ Update `pathPatterns` in skill-rules.json to match your source directories
 
 **Example pathPatterns:**
 ```json
 {
   "pathPatterns": [
-    "src/api/**/*.ts",       // Single app with src/api
-    "backend/**/*.ts",       // Backend directory
-    "services/*/src/**/*.ts" // Multi-service monorepo
+    "src/**/*.ts",           // Standard src directory
+    "src/cli/**/*.ts",       // CLI-specific code
+    "lib/**/*.ts"            // Library code
   ]
 }
 ```
 
-**[View Skill →](backend-dev-guidelines/)**
+**[View Skill →](bun-cli-development/)**
 
 ---
 
-### frontend-dev-guidelines
-**Purpose:** React/TypeScript/MUI v7 development patterns
+### ethereum-development
+**Purpose:** Ethereum validator management and blockchain development
 
-**Files:** 11 resource files (398 lines main + resources)
+**Files:** 5 resource files (~350 lines main + resources)
 
 **Covers:**
-- Modern React patterns (Suspense, lazy loading)
-- useSuspenseQuery for data fetching
-- MUI v7 styling (Grid with `size={{}}` prop)
-- TanStack Router
-- File organization (features/ pattern)
-- Performance optimization
-- TypeScript best practices
+- Validator lifecycle and states
+- Beacon API queries
+- Execution layer JSON-RPC
+- BLS cryptography and signatures
+- EIP-7251 (Consolidation) and EIP-7002 (Withdrawals/Exits)
+- ethers.js v6 patterns
 
 **Use when:**
-- Creating React components
-- Fetching data with TanStack Query
-- Styling with MUI v7
-- Setting up routing
+- Building validator management tools
+- Querying Beacon or Execution layer
+- Implementing Pectra EIP operations
+- Working with BLS signatures
 
-**Customization:** ⚠️ Update `pathPatterns` + verify you use React/MUI
+**Customization:** ⚠️ Update `pathPatterns` for your validator code
 
 **Example pathPatterns:**
 ```json
 {
   "pathPatterns": [
-    "src/**/*.tsx",          // Single React app
-    "frontend/src/**/*.tsx", // Frontend directory
-    "apps/web/**/*.tsx"      // Monorepo web app
+    "src/service/domain/**/*.ts",
+    "src/service/validation/**/*.ts",
+    "src/model/ethereum.ts"
   ]
 }
 ```
 
-**Note:** This skill is configured as a **guardrail** (enforcement: "block") to prevent MUI v6→v7 incompatibilities.
-
-**[View Skill →](frontend-dev-guidelines/)**
-
----
-
-### route-tester
-**Purpose:** Testing authenticated API routes with JWT cookie auth
-
-**Files:** 1 main file (389 lines)
-
-**Covers:**
-- JWT cookie-based authentication testing
-- test-auth-route.js script patterns
-- cURL with cookie authentication
-- Debugging auth issues
-- Testing POST/PUT/DELETE operations
-
-**Use when:**
-- Testing API endpoints
-- Debugging authentication
-- Validating route functionality
-
-**Customization:** ⚠️ Requires JWT cookie auth setup
-
-**Ask first:** "Do you use JWT cookie-based authentication?"
-- If YES: Copy and customize service URLs
-- If NO: Skip or adapt for your auth method
-
-**[View Skill →](route-tester/)**
-
----
-
-### error-tracking
-**Purpose:** Sentry error tracking and monitoring patterns
-
-**Files:** 1 main file (~250 lines)
-
-**Covers:**
-- Sentry v8 initialization
-- Error capture patterns
-- Breadcrumbs and user context
-- Performance monitoring
-- Integration with Express and React
-
-**Use when:**
-- Setting up error tracking
-- Capturing exceptions
-- Adding error context
-- Debugging production issues
-
-**Customization:** ⚠️ Update `pathPatterns` for your backend
-
-**[View Skill →](error-tracking/)**
+**[View Skill →](ethereum-development/)**
 
 ---
 
@@ -171,7 +116,7 @@ Skills are modular knowledge bases that Claude loads when needed. They provide:
 
 **For Claude Code:**
 ```
-User: "Add the backend-dev-guidelines skill to my project"
+User: "Add the bun-cli-development skill to my project"
 
 Claude should:
 1. Ask about project structure
@@ -186,7 +131,7 @@ See [CLAUDE_INTEGRATION_GUIDE.md](../../CLAUDE_INTEGRATION_GUIDE.md) for complet
 
 **Step 1: Copy the skill directory**
 ```bash
-cp -r claude-code-infrastructure-showcase/.claude/skills/backend-dev-guidelines \\
+cp -r claude-code-infrastructure-showcase/.claude/skills/bun-cli-development \
       your-project/.claude/skills/
 ```
 
@@ -194,7 +139,7 @@ cp -r claude-code-infrastructure-showcase/.claude/skills/backend-dev-guidelines 
 
 If you don't have one, create it:
 ```bash
-cp claude-code-infrastructure-showcase/.claude/skills/skill-rules.json \\
+cp claude-code-infrastructure-showcase/.claude/skills/skill-rules.json \
    your-project/.claude/skills/
 ```
 
@@ -202,10 +147,10 @@ Then customize the `pathPatterns` for your project:
 ```json
 {
   "skills": {
-    "backend-dev-guidelines": {
+    "bun-cli-development": {
       "fileTriggers": {
         "pathPatterns": [
-          "YOUR_BACKEND_PATH/**/*.ts"  // ← Update this!
+          "YOUR_SOURCE_PATH/**/*.ts"  // ← Update this!
         ]
       }
     }
@@ -214,7 +159,7 @@ Then customize the `pathPatterns` for your project:
 ```
 
 **Step 3: Test**
-- Edit a file in your backend directory
+- Edit a file in your source directory
 - The skill should activate automatically
 
 ---
@@ -224,10 +169,10 @@ Then customize the `pathPatterns` for your project:
 ### What It Does
 
 Defines when skills should activate based on:
-- **Keywords** in user prompts ("backend", "API", "route")
+- **Keywords** in user prompts ("bun", "cli", "command")
 - **Intent patterns** (regex matching user intent)
-- **File path patterns** (editing backend files)
-- **Content patterns** (code contains Prisma queries)
+- **File path patterns** (editing source files)
+- **Content patterns** (code contains Commander imports)
 
 ### Configuration Format
 
@@ -243,7 +188,7 @@ Defines when skills should activate based on:
     },
     "fileTriggers": {
       "pathPatterns": ["path/to/files/**/*.ts"],
-      "contentPatterns": ["import.*Prisma"]
+      "contentPatterns": ["from 'commander'"]
     }
   }
 }
@@ -255,8 +200,8 @@ Defines when skills should activate based on:
 - **block**: Must use skill before proceeding (guardrail)
 
 **Use "block" for:**
-- Preventing breaking changes (MUI v6→v7)
-- Critical database operations
+- Preventing breaking changes
+- Critical operations
 - Security-sensitive code
 
 **Use "suggest" for:**
@@ -352,8 +297,8 @@ Update skill-rules.json:
 5. Test activation after integration
 
 **Common mistakes:**
-- Keeping example paths (blog-api/, frontend/)
-- Not asking about monorepo vs single-app
+- Keeping example paths from showcase
+- Not asking about project structure
 - Copying skill-rules.json without customization
 
 ---

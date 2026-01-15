@@ -21,44 +21,41 @@ This repository is a **reference library** of Claude Code infrastructure compone
 
 **CRITICAL:** Before integrating a skill, verify the user's tech stack matches the skill requirements.
 
-### Frontend Skills
+### Bun CLI Skills
 
-**frontend-dev-guidelines requires:**
-- React (18+)
-- MUI v7
-- TanStack Query
-- TanStack Router
+**bun-cli-development requires:**
+- Bun runtime
 - TypeScript
+- CLI tools (Commander.js, chalk, prompts recommended)
 
 **Before integrating, ask:**
-"Do you use React with MUI v7?"
+"Do you use Bun for your project?"
 
 **If NO:**
 ```
-The frontend-dev-guidelines skill is designed specifically for React + MUI v7. I can:
-1. Help you create a similar skill adapted for [their stack] using this as a template
-2. Extract the framework-agnostic patterns (file organization, performance, etc.)
+The bun-cli-development skill is designed specifically for Bun runtime. I can:
+1. Help you create a similar skill adapted for Node.js using this as a template
+2. Extract the framework-agnostic patterns (CLI patterns, TypeScript, etc.)
 3. Skip this skill if not relevant
 
 Which would you prefer?
 ```
 
-### Backend Skills
+### Ethereum Skills
 
-**backend-dev-guidelines requires:**
-- Node.js/Express
-- TypeScript
-- Prisma ORM
-- Sentry
+**ethereum-development requires:**
+- Ethereum validator tooling context
+- ethers.js v6
+- Beacon API access
 
 **Before integrating, ask:**
-"Do you use Node.js with Express and Prisma?"
+"Are you building Ethereum validator management tools?"
 
 **If NO:**
 ```
-The backend-dev-guidelines skill is designed for Express/Prisma. I can:
-1. Help you create similar guidelines adapted for [their stack] using this as a template
-2. Extract the architecture patterns (layered architecture works for any framework)
+The ethereum-development skill is designed for Ethereum validator tooling. I can:
+1. Help you create similar blockchain development guidelines adapted for your chain
+2. Extract the generic blockchain patterns
 3. Skip this skill
 
 Which would you prefer?
@@ -68,8 +65,6 @@ Which would you prefer?
 
 These work for ANY tech stack:
 - ✅ **skill-developer** - Meta-skill, no tech requirements
-- ✅ **route-tester** - Only requires JWT cookie auth (framework agnostic)
-- ✅ **error-tracking** - Sentry works with most stacks
 
 ---
 
@@ -78,7 +73,7 @@ These work for ANY tech stack:
 When user says: **"Add [component] to my project"**
 
 1. Identify component type (skill/hook/agent/command)
-2. **CHECK TECH STACK COMPATIBILITY** (for frontend/backend skills)
+2. **CHECK TECH STACK COMPATIBILITY**
 3. Ask about their project structure
 4. Copy files OR adapt for their stack
 5. Customize for their setup
@@ -91,19 +86,19 @@ When user says: **"Add [component] to my project"**
 
 ### Step-by-Step Process
 
-**When user requests a skill** (e.g., "add backend-dev-guidelines"):
+**When user requests a skill** (e.g., "add bun-cli-development"):
 
 #### 1. Understand Their Project
 
 **ASK THESE QUESTIONS:**
-- "What's your project structure? Single app, monorepo, or multi-service?"
-- "Where is your [backend/frontend] code located?"
-- "What frameworks/technologies do you use?"
+- "What's your project structure? Single app, monorepo, or multi-package?"
+- "Where is your source code located?"
+- "What runtime and frameworks do you use?"
 
 #### 2. Copy the Skill
 
 ```bash
-cp -r /path/to/showcase/.claude/skills/[skill-name] \\
+cp -r /path/to/showcase/.claude/skills/[skill-name] \
       $CLAUDE_PROJECT_DIR/.claude/skills/
 ```
 
@@ -128,29 +123,28 @@ ls $CLAUDE_PROJECT_DIR/.claude/skills/skill-rules.json
 
 **CRITICAL:** Update `pathPatterns` in skill-rules.json to match THEIR structure:
 
-**Example - User has monorepo:**
+**Example - User has standard Bun project:**
 ```json
 {
-  "backend-dev-guidelines": {
+  "bun-cli-development": {
     "fileTriggers": {
       "pathPatterns": [
-        "packages/api/src/**/*.ts",
-        "packages/server/src/**/*.ts",
-        "apps/backend/**/*.ts"
+        "src/**/*.ts",
+        "lib/**/*.ts"
       ]
     }
   }
 }
 ```
 
-**Example - User has single backend:**
+**Example - User has monorepo:**
 ```json
 {
-  "backend-dev-guidelines": {
+  "bun-cli-development": {
     "fileTriggers": {
       "pathPatterns": [
-        "src/**/*.ts",
-        "backend/**/*.ts"
+        "packages/*/src/**/*.ts",
+        "apps/*/src/**/*.ts"
       ]
     }
   }
@@ -162,8 +156,7 @@ ls $CLAUDE_PROJECT_DIR/.claude/skills/skill-rules.json
 {
   "pathPatterns": [
     "**/*.ts",          // All TypeScript files
-    "src/**/*.ts",      // Common src directory
-    "backend/**/*.ts"   // Common backend directory
+    "src/**/*.ts"       // Common src directory
   ]
 }
 ```
@@ -178,41 +171,26 @@ ls -la $CLAUDE_PROJECT_DIR/.claude/skills/[skill-name]
 cat $CLAUDE_PROJECT_DIR/.claude/skills/skill-rules.json | jq .
 ```
 
-**Tell user:** "Try editing a file in [their-backend-path] and the skill should activate."
+**Tell user:** "Try editing a file in [their-path] and the skill should activate."
 
 ---
 
 ### Skill-Specific Notes
 
-#### backend-dev-guidelines
-- **Tech Requirements:** Node.js/Express, Prisma, TypeScript, Sentry
-- **Ask:** "Do you use Express with Prisma?" "Where's your backend code?"
-- **If different stack:** Offer to adapt using this as template
+#### bun-cli-development
+- **Tech Requirements:** Bun runtime, TypeScript
+- **Ask:** "Do you use Bun?" "Where's your source code?"
+- **If Node.js:** Offer to adapt using this as template
 - **Customize:** pathPatterns
-- **Example paths:** `api/`, `server/`, `backend/`, `services/*/src/`
-- **Adaptation tip:** Architecture patterns (Routes→Controllers→Services) transfer to most frameworks
+- **Example paths:** `src/`, `lib/`, `src/cli/`
+- **Adaptation tip:** Many patterns transfer to Node.js with minor adjustments
 
-#### frontend-dev-guidelines
-- **Tech Requirements:** React 18+, MUI v7, TanStack Query/Router, TypeScript
-- **Ask:** "Do you use React with MUI v7?" "Where's your frontend code?"
-- **If different stack:** Offer to create adapted version (Vue, Angular, etc.)
-- **Customize:** pathPatterns + all framework-specific examples
-- **Example paths:** `frontend/`, `client/`, `web/`, `apps/web/src/`
-- **Adaptation tip:** File organization and performance patterns transfer, component code doesn't
-
-#### route-tester
-- **Tech Requirements:** JWT cookie-based authentication (framework agnostic)
-- **Ask:** "Do you use JWT cookie-based authentication?"
-- **If NO:** "This skill is designed for JWT cookies. Want me to adapt it for [their auth type] or skip it?"
-- **Customize:** Service URLs, auth patterns
-- **Works with:** Any backend framework using JWT cookies
-
-#### error-tracking
-- **Tech Requirements:** Sentry (works with most backends)
-- **Ask:** "Do you use Sentry?" "Where's your backend code?"
-- **If NO Sentry:** "Want to use this as template for [their error tracking]?"
-- **Customize:** pathPatterns
-- **Adaptation tip:** Error tracking philosophy transfers to other tools (Rollbar, Bugsnag, etc.)
+#### ethereum-development
+- **Tech Requirements:** Ethereum tooling, ethers.js v6
+- **Ask:** "Building Ethereum tools?" "Where's your validator code?"
+- **If different chain:** Offer to create adapted version
+- **Customize:** pathPatterns + domain-specific content
+- **Example paths:** `src/service/domain/`, `src/service/validation/`
 
 #### skill-developer
 - **Tech Requirements:** None!
@@ -231,25 +209,24 @@ When user's tech stack differs from skill requirements, you have options:
 **Process:**
 1. **Copy the skill as a starting point:**
    ```bash
-   cp -r showcase/.claude/skills/frontend-dev-guidelines \\
-         $CLAUDE_PROJECT_DIR/.claude/skills/vue-dev-guidelines
+   cp -r showcase/.claude/skills/bun-cli-development \
+         $CLAUDE_PROJECT_DIR/.claude/skills/node-cli-development
    ```
 
 2. **Identify what needs changing:**
-   - Framework-specific code examples (React → Vue)
-   - Library APIs (MUI → Vuetify/PrimeVue)
-   - Import statements
-   - Component patterns
+   - Runtime-specific APIs (Bun.file → fs module)
+   - Build commands (bun build → esbuild/pkg)
+   - Test framework (bun:test → Jest/Vitest)
 
 3. **Keep what transfers:**
-   - File organization principles
-   - Performance optimization strategies
+   - CLI patterns (Commander.js works everywhere)
    - TypeScript standards
+   - Error handling patterns
    - General best practices
 
 4. **Replace examples systematically:**
    - Ask user for equivalent patterns in their stack
-   - Update code examples to their framework
+   - Update code examples to their runtime
    - Keep the overall structure and sections
 
 5. **Update skill name and triggers:**
@@ -257,13 +234,13 @@ When user's tech stack differs from skill requirements, you have options:
    - Update skill-rules.json triggers for their stack
    - Test activation
 
-**Example - Adapting frontend-dev-guidelines for Vue:**
+**Example - Adapting bun-cli-development for Node.js:**
 ```
-I'll create vue-dev-guidelines based on the React skill structure:
-- Replace React.FC → Vue defineComponent
-- Replace useSuspenseQuery → Vue composables
-- Replace MUI components → [their component library]
-- Keep: File organization, performance patterns, TypeScript guidelines
+I'll create node-cli-development based on the Bun skill structure:
+- Replace Bun.file → fs.promises
+- Replace bun build → esbuild/pkg
+- Replace bun:test → Jest/Vitest
+- Keep: CLI patterns, TypeScript guidelines, error handling
 
 This will take a few minutes. Sound good?
 ```
@@ -275,28 +252,13 @@ This will take a few minutes. Sound good?
 **Process:**
 1. Read through the existing skill
 2. Identify framework-agnostic patterns:
-   - Layered architecture (backend)
-   - File organization strategies
-   - Performance optimization principles
-   - Testing strategies
+   - CLI design principles
    - Error handling philosophy
+   - Testing strategies
+   - TypeScript best practices
 
 3. Create new skill with just those patterns
-4. User can add framework-specific examples later
-
-**Example:**
-```
-The backend-dev-guidelines uses Express, but the layered architecture
-(Routes → Controllers → Services → Repositories) works for Django too.
-
-I can create a skill with:
-- Layered architecture pattern
-- Separation of concerns principles
-- Error handling best practices
-- Testing strategies
-
-Then you can add Django-specific examples as you establish patterns.
-```
+4. User can add runtime-specific examples later
 
 ### Option 3: Use as Reference Only
 
@@ -311,38 +273,23 @@ Then you can add Django-specific examples as you establish patterns.
 ### What Usually Transfers Across Tech Stacks
 
 **Architecture & Organization:**
-- ✅ Layered architecture (Routes/Controllers/Services pattern)
-- ✅ Separation of concerns
-- ✅ File organization strategies (features/ pattern)
-- ✅ Progressive disclosure (main + resource files)
-- ✅ Repository pattern for data access
+- ✅ CLI design patterns (commands, flags, arguments)
+- ✅ Exit code conventions
+- ✅ Error handling philosophy
+- ✅ TypeScript best practices
+- ✅ File organization strategies
 
 **Development Practices:**
-- ✅ Error handling philosophy
-- ✅ Input validation importance
 - ✅ Testing strategies
-- ✅ Performance optimization principles
-- ✅ TypeScript best practices
+- ✅ Documentation patterns
+- ✅ Input validation principles
+- ✅ User experience considerations
 
-**Framework-Specific Code:**
-- ❌ React hooks → Don't transfer to Vue/Angular
-- ❌ MUI components → Different component libraries
-- ❌ Prisma queries → Different ORM syntax
-- ❌ Express middleware → Different framework patterns
-- ❌ Routing implementations → Framework-specific
-
-### When to Recommend Adaptation vs Skipping
-
-**Recommend adaptation if:**
-- User wants similar guidelines for their stack
-- Core patterns apply (layered architecture, etc.)
-- User has time to help with framework-specific examples
-
-**Recommend skipping if:**
-- Stacks are completely different
-- User doesn't need those patterns
-- Would take too long to adapt
-- User prefers creating from scratch
+**Runtime-Specific Code:**
+- ❌ Bun APIs → Don't transfer to Node.js directly
+- ❌ Bun.file, Bun.spawn → Different in Node.js
+- ❌ bun build → Different build tooling
+- ❌ bun:test → Different test frameworks
 
 ---
 
@@ -358,9 +305,9 @@ Then you can add Django-specific examples as you establish patterns.
 
 ```bash
 # Copy both files
-cp showcase/.claude/hooks/skill-activation-prompt.sh \\
+cp showcase/.claude/hooks/skill-activation-prompt.sh \
    $CLAUDE_PROJECT_DIR/.claude/hooks/
-cp showcase/.claude/hooks/skill-activation-prompt.ts \\
+cp showcase/.claude/hooks/skill-activation-prompt.ts \
    $CLAUDE_PROJECT_DIR/.claude/hooks/
 
 # Make executable
@@ -368,7 +315,7 @@ chmod +x $CLAUDE_PROJECT_DIR/.claude/hooks/skill-activation-prompt.sh
 
 # Install dependencies if needed
 if [ -f "showcase/.claude/hooks/package.json" ]; then
-  cp showcase/.claude/hooks/package.json \\
+  cp showcase/.claude/hooks/package.json \
      $CLAUDE_PROJECT_DIR/.claude/hooks/
   cd $CLAUDE_PROJECT_DIR/.claude/hooks && npm install
 fi
@@ -402,7 +349,7 @@ fi
 
 ```bash
 # Copy file
-cp showcase/.claude/hooks/post-tool-use-tracker.sh \\
+cp showcase/.claude/hooks/post-tool-use-tracker.sh \
    $CLAUDE_PROJECT_DIR/.claude/hooks/
 
 # Make executable
@@ -432,51 +379,44 @@ chmod +x $CLAUDE_PROJECT_DIR/.claude/hooks/post-tool-use-tracker.sh
 
 ---
 
-### Optional Hooks (Require Heavy Customization)
+### Optional Hooks
 
-#### tsc-check.sh and trigger-build-resolver.sh (Stop hooks)
+#### code-format.sh (Stop)
 
-⚠️ **WARNING:** These hooks are configured for a specific multi-service monorepo structure.
+**Purpose:** Formats code after Claude finishes editing
 
-**Before integrating, ask:**
-1. "Do you have a monorepo with multiple TypeScript services?"
-2. "What are your service directory names?"
-3. "Where are your tsconfig.json files located?"
+**Integration:**
 
-**For SIMPLE projects (single service):**
-- **RECOMMEND SKIPPING** these hooks
-- They're overkill for single-service projects
-- User can run `tsc --noEmit` manually instead
-
-**For COMPLEX projects (multi-service monorepo):**
-
-1. Copy the files
-2. **MUST EDIT** tsc-check.sh - find this section:
 ```bash
-case "$repo" in
-    email|exports|form|frontend|projects|uploads|users|utilities|events|database)
-        echo "$repo"
-        return 0
-        ;;
-esac
+# Copy file
+cp showcase/.claude/hooks/code-format.sh \
+   $CLAUDE_PROJECT_DIR/.claude/hooks/
+
+# Make executable
+chmod +x $CLAUDE_PROJECT_DIR/.claude/hooks/code-format.sh
 ```
 
-3. Replace with USER'S actual service names:
-```bash
-case "$repo" in
-    api|web|auth|payments|notifications)  # ← User's services
-        echo "$repo"
-        return 0
-        ;;
-esac
+**Add to settings.json:**
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/code-format.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
-4. Test manually before adding to settings.json:
-```bash
-./.claude/hooks/tsc-check.sh
-```
-
-**IMPORTANT:** If this hook fails, it will block Stop events. Only add if you're sure it works for their setup.
+**Customization:** Minimal - uses `bun run lint --fix` by default. If user has different linting setup:
+1. Read their package.json to find lint command
+2. Update the script if needed
 
 ---
 
@@ -488,7 +428,7 @@ esac
 
 ```bash
 # Copy the agent file
-cp showcase/.claude/agents/[agent-name].md \\
+cp showcase/.claude/agents/[agent-name].md \
    $CLAUDE_PROJECT_DIR/.claude/agents/
 ```
 
@@ -500,25 +440,18 @@ Some agents may reference paths. **Before copying, read the agent file and check
 
 - `~/git/old-project/` → Should be `$CLAUDE_PROJECT_DIR` or `.`
 - `/root/git/project/` → Should be `$CLAUDE_PROJECT_DIR` or `.`
-- Hardcoded screenshot paths → Ask user where they want screenshots
 
 **If found, update them:**
 ```bash
 sed -i 's|~/git/old-project/|.|g' $CLAUDE_PROJECT_DIR/.claude/agents/[agent].md
-sed -i 's|/root/git/.*PROJECT.*DIR|$CLAUDE_PROJECT_DIR|g' \\
-    $CLAUDE_PROJECT_DIR/.claude/agents/[agent].md
 ```
 
 ### Agent-Specific Notes
 
-**auth-route-tester / auth-route-debugger:**
-- Requires JWT cookie-based authentication in user's project
-- Ask: "Do you use JWT cookies for auth?"
-- If NO: "These agents are for JWT cookie auth. Skip them or want me to adapt?"
-
-**frontend-error-fixer:**
-- May reference screenshot paths
-- Ask: "Where should screenshots be saved?"
+**auto-error-resolver:**
+- Configured for Bun TypeScript projects
+- Uses `bun run typecheck`
+- If user uses Node.js: update to `npx tsc --noEmit`
 
 **All other agents:**
 - Copy as-is, they're fully generic
@@ -529,7 +462,7 @@ sed -i 's|/root/git/.*PROJECT.*DIR|$CLAUDE_PROJECT_DIR|g' \\
 
 ```bash
 # Copy command file
-cp showcase/.claude/commands/[command].md \\
+cp showcase/.claude/commands/[command].md \
    $CLAUDE_PROJECT_DIR/.claude/commands/
 ```
 
@@ -542,10 +475,6 @@ Commands may reference dev docs paths. **Check and update:**
 - Ask: "Where do you want dev documentation stored?"
 - Update paths in the command files
 
-**route-research-for-testing:**
-- May reference service paths
-- Ask about their API structure
-
 ---
 
 ## Common Patterns & Best Practices
@@ -553,42 +482,32 @@ Commands may reference dev docs paths. **Check and update:**
 ### Pattern: Asking About Project Structure
 
 **DON'T assume:**
-- ❌ "I'll add this for your blog-api service"
-- ❌ "Configuring for your frontend directory"
+- ❌ "I'll add this for your src directory"
+- ❌ "Configuring for your standard setup"
 
 **DO ask:**
-- ✅ "What's your project structure? Monorepo or single app?"
-- ✅ "Where is your backend code located?"
-- ✅ "Do you use workspaces or have multiple services?"
+- ✅ "What's your project structure? Standard src/ or different?"
+- ✅ "Where is your TypeScript code located?"
+- ✅ "Do you use Bun or Node.js?"
 
 ### Pattern: Customizing skill-rules.json
 
-**User has monorepo with workspaces:**
-```json
-{
-  "pathPatterns": [
-    "packages/*/src/**/*.ts",
-    "apps/*/src/**/*.tsx"
-  ]
-}
-```
-
-**User has Nx monorepo:**
-```json
-{
-  "pathPatterns": [
-    "apps/api/src/**/*.ts",
-    "libs/*/src/**/*.ts"
-  ]
-}
-```
-
-**User has simple structure:**
+**User has standard Bun project:**
 ```json
 {
   "pathPatterns": [
     "src/**/*.ts",
-    "backend/**/*.ts"
+    "lib/**/*.ts"
+  ]
+}
+```
+
+**User has monorepo:**
+```json
+{
+  "pathPatterns": [
+    "packages/*/src/**/*.ts",
+    "apps/*/src/**/*.ts"
   ]
 }
 ```
@@ -656,62 +575,54 @@ cat $CLAUDE_PROJECT_DIR/.claude/settings.json | jq .
 ## Common Mistakes to Avoid
 
 ### ❌ DON'T: Copy settings.json as-is
-**Why:** The Stop hooks reference non-existent services
-**DO:** Extract only UserPromptSubmit and PostToolUse sections
+**Why:** Contains example configurations that may not apply
+**DO:** Extract only the hook configurations they need
 
-### ❌ DON'T: Keep example service names
-**Why:** User doesn't have blog-api, auth-service, etc.
+### ❌ DON'T: Keep example path patterns
+**Why:** User's project structure is different
 **DO:** Ask about their actual structure and update
 
 ### ❌ DON'T: Skip making hooks executable
 **Why:** Hooks won't run without execute permission
 **DO:** Always `chmod +x` after copying
 
-### ❌ DON'T: Assume monorepo structure
-**Why:** Most projects are single-service
-**DO:** Ask first, then customize
-
 ### ❌ DON'T: Add all skills at once
 **Why:** Overwhelming and may not all be relevant
 **DO:** Ask which skills are relevant to their work
-
-### ❌ DON'T: Copy Stop hooks without testing
-**Why:** They can block the Stop event if they fail
-**DO:** Test manually first, only add if working
 
 ---
 
 ## Example Integration Conversations
 
-### Example 1: Adding Backend Skill
+### Example 1: Adding Bun CLI Skill
 
-**User:** "Add the backend-dev-guidelines skill to my project"
+**User:** "Add the bun-cli-development skill to my project"
 
 **Claude should respond:**
 ```
-I'll add the backend-dev-guidelines skill. First, I need to understand
+I'll add the bun-cli-development skill. First, I need to understand
 your project structure:
 
-1. Is this a monorepo with multiple services, or a single backend application?
-2. Where is your backend code located? (e.g., src/, backend/, server/)
-3. Do you use Express.js?
+1. Is this a standard Bun project or monorepo?
+2. Where is your source code located? (e.g., src/, lib/)
+3. Do you use Commander.js for CLI?
 ```
 
-**User:** "Single app, code is in src/api/, yes we use Express"
+**User:** "Standard project, code is in src/, yes we use Commander"
 
 **Claude should:**
 1. Copy the skill directory
-2. Update skill-rules.json with pathPattern: `"src/api/**/*.ts"`
+2. Update skill-rules.json with pathPattern: `"src/**/*.ts"`
 3. Verify it's copied correctly
 4. Respond:
 ```
-✅ Added backend-dev-guidelines skill!
+✅ Added bun-cli-development skill!
 
 Configuration:
-- Skill triggers when editing files in src/api/
-- Activated by keywords like "controller", "service", "route", "API"
+- Skill triggers when editing files in src/
+- Activated by keywords like "cli", "command", "bun", "typescript"
 
-Try it: Edit a file in src/api/ and you should see the skill suggestion.
+Try it: Edit a file in src/ and you should see the skill suggestion.
 ```
 
 ### Example 2: Setting Up Hooks
@@ -745,84 +656,32 @@ What I did:
 - Installed dependencies
 - Added to your settings.json
 
-Test it: Ask me "help with backend development" and I should suggest
-the backend-dev-guidelines skill.
-```
-
-### Example 3: Adding Agent
-
-**User:** "Add the code-architecture-reviewer agent"
-
-**Claude should:**
-```
-The code-architecture-reviewer agent reviews code for architectural issues
-and best practices. This agent works standalone, no configuration needed.
-
-I'll copy it to your .claude/agents/ directory now.
-```
-
-**Then:**
-1. Copy the agent file
-2. Respond:
-```
-✅ Added code-architecture-reviewer agent!
-
-Use it by running the Task tool with:
-- subagent_type: "code-architecture-reviewer"
-- prompt: Description of code to review
-
-The agent will review your code and provide architectural feedback.
+Test it: Ask me "help with CLI development" and I should suggest
+the bun-cli-development skill.
 ```
 
 ### Example 3: Tech Stack Mismatch
 
-**User:** "Add the frontend-dev-guidelines skill to my Vue project"
+**User:** "Add the bun-cli-development skill to my Node.js project"
 
 **Claude should:**
 ```
-I see you're using Vue. The frontend-dev-guidelines skill is specifically
-designed for React + MUI v7. I have a few options:
+I see you're using Node.js. The bun-cli-development skill is specifically
+designed for Bun runtime. I have a few options:
 
-Option 1 (Recommended): I can create a vue-dev-guidelines skill using the
-React skill as a template. I'll adapt:
-- Component patterns for Vue (Composition API, defineComponent)
-- Replace MUI examples with your component library
-- Adapt data fetching for Vue patterns
-- Keep: File organization, performance principles, TypeScript standards
+Option 1 (Recommended): I can create a node-cli-development skill using the
+Bun skill as a template. I'll adapt:
+- Replace Bun.file/Bun.spawn with Node.js equivalents
+- Update build commands for Node.js (esbuild/pkg)
+- Adapt test patterns for Jest/Vitest
+- Keep: CLI patterns, TypeScript guidelines, Commander.js patterns
 
-Option 2: Extract only the framework-agnostic patterns (file organization,
-performance, testing) without React-specific code.
+Option 2: Extract only the framework-agnostic patterns (CLI design,
+error handling, TypeScript) without runtime-specific code.
 
-Option 3: Skip it and help you create Vue guidelines from scratch.
+Option 3: Skip it and help you create Node.js guidelines from scratch.
 
 Which would you prefer?
-```
-
-**User:** "Option 1 sounds good, I use Vuetify"
-
-**Claude should:**
-1. Copy frontend-dev-guidelines as vue-dev-guidelines
-2. Go through each resource file
-3. Replace React patterns with Vue Composition API
-4. Replace MUI components with Vuetify
-5. Update skill-rules.json with Vue-specific triggers (.vue files)
-6. Respond:
-```
-✅ Created vue-dev-guidelines skill adapted for Vue 3 + Vuetify!
-
-What I changed:
-- React.FC components → Vue defineComponent
-- MUI v7 examples → Vuetify components
-- TanStack Query → Your data fetching approach
-- File patterns → .vue files
-
-What I kept:
-- File organization (features/ pattern)
-- Performance optimization strategies
-- TypeScript standards
-- Loading/error state principles
-
-Try editing a .vue file - the skill should activate.
 ```
 
 ---
@@ -834,13 +693,11 @@ Try editing a .vue file - the skill should activate.
 | Component | Tech Requirements | Customization | What to Ask |
 |-----------|------------------|--------------|-------------|
 | **skill-developer** | None | ✅ None | Copy as-is |
-| **backend-dev-guidelines** | Express/Prisma/Node | ⚠️ Paths + tech check | "Use Express/Prisma?" "Where's backend?" |
-| **frontend-dev-guidelines** | React/MUI v7 | ⚠️⚠️ Paths + framework | "Use React/MUI v7?" "Where's frontend?" |
-| **route-tester** | JWT cookies | ⚠️ Auth + paths | "JWT cookie auth?" |
-| **error-tracking** | Sentry | ⚠️ Paths | "Use Sentry?" "Where's backend?" |
+| **bun-cli-development** | Bun runtime | ⚠️ Paths | "Use Bun?" "Where's src?" |
+| **ethereum-development** | Ethereum tooling | ⚠️ Paths + domain | "Building ETH tools?" |
 | **skill-activation-prompt** | ✅ None | Copy as-is |
 | **post-tool-use-tracker** | ✅ None | Copy as-is |
-| **tsc-check** | ⚠️⚠️⚠️ Heavy | "Monorepo or single service?" |
+| **code-format** | `bun run lint` command | ⚠️ Lint command | "Have lint script?" |
 | **All agents** | ✅ Minimal | Check paths |
 | **All commands** | ⚠️ Paths | "Where for dev docs?" |
 
@@ -848,10 +705,8 @@ Try editing a .vue file - the skill should activate.
 
 | Component | Skip If... |
 |-----------|-----------|
-| **tsc-check hooks** | Single-service project or different build setup |
-| **route-tester** | Not using JWT cookie authentication |
-| **frontend-dev-guidelines** | Not using React + MUI |
-| **auth agents** | Not using JWT cookie auth |
+| **bun-cli-development** | Not using Bun runtime |
+| **ethereum-development** | Not building Ethereum tools |
 
 ---
 
@@ -859,7 +714,7 @@ Try editing a .vue file - the skill should activate.
 
 **When user says "add everything":**
 - Start with essentials: skill-activation hooks + 1-2 relevant skills
-- Don't overwhelm them with all 5 skills + 10 agents
+- Don't overwhelm them with all components
 - Ask what they actually need
 
 **When something doesn't work:**
@@ -870,7 +725,7 @@ Try editing a .vue file - the skill should activate.
 
 **When user is unsure:**
 - Recommend starting with just skill-activation hooks
-- Add backend OR frontend skill (whichever they use)
+- Add ONE relevant skill first
 - Add more later as needed
 
 **Always explain what you're doing:**
